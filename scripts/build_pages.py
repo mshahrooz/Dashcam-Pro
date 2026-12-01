@@ -59,6 +59,12 @@ def apply(soup,record):
             if not isinstance(val,str) or not re.fullmatch(r'[tlfp]\d{3,4}',key):continue
             element=soup.find(attrs={attr:key})
             if not element:continue
+            # Migrate old contact values from saved CMS records without altering other edits.
+            if kind=='text' and val.strip() in ('4501 Kingsway, Burnaby, BC','Burnaby workshop: 4501 Kingsway, Burnaby, BC'):
+                val='Vancouver, BC · Mobile service by appointment'
+            if kind=='text' and val.strip()=='Workshop (by appointment)':val='Mobile service area'
+            if kind in ('text','links'):val=val.replace('info@burnabydashcampros.ca','info@vancouverdashcampros.ca')
+            if kind=='frames':val=val.replace('4501%20Kingsway%20Burnaby%20BC','Vancouver%2C%20BC%2C%20Canada')
             if kind=='text':
                 # Prevent pre-migration text from replacing updated Vancouver copy.
                 if element.get('data-cms-previous','').strip() and val.strip()==element['data-cms-previous'].strip():continue

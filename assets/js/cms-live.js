@@ -9,6 +9,9 @@
   function text(id, value) {
     var el = document.querySelector('[data-cms-text="' + id + '"]');
     if (el && typeof value === 'string') {
+      if (/^(?:Burnaby workshop: )?4501 Kingsway, Burnaby, BC$/.test(value.trim())) value='Vancouver, BC · Mobile service by appointment';
+      if(value.trim()==='Workshop (by appointment)') value='Mobile service area';
+      value=value.replace(/info@burnabydashcampros\.ca/gi,'info@vancouverdashcampros.ca');
       if (!new URLSearchParams(location.search).has('visual-preview') && el.hasAttribute('data-cms-previous') && value.trim() === el.getAttribute('data-cms-previous').trim()) return;
       // Do not revive the obsolete service heading from an older saved CMS draft.
       var nextText = page === 'services.html' && id === 't0052' && value.trim() === 'Six ways we protect your drive'
@@ -33,6 +36,7 @@
     if (typeof record.alt === 'string') el.setAttribute('alt', record.alt);
   }
   function href(id, value) {
+    if(typeof value==='string') value=value.replace(/info@burnabydashcampros\.ca/gi,'info@vancouverdashcampros.ca');
     var el = document.querySelector('[data-cms-href="' + id + '"]');
     if (el && typeof value === 'string' && allowedHref.test(value)) el.setAttribute('href', value);
   }
@@ -47,7 +51,7 @@
     });
     Object.entries(record.frames || {}).forEach(function (item) {
       var el=document.querySelector('[data-cms-frame="'+item[0]+'"]');
-      if(el && typeof item[1]==='string' && /^https:\/\//i.test(item[1])) el.setAttribute('src',item[1]);
+      if(el && typeof item[1]==='string' && /^https:\/\//i.test(item[1])) el.setAttribute('src',item[1].replace('4501%20Kingsway%20Burnaby%20BC','Vancouver%2C%20BC%2C%20Canada'));
     });
     if(record.meta && typeof record.meta === 'object') {
       if(typeof record.meta.title === 'string' && !/Burnaby DashCam Pros/i.test(record.meta.title)) document.title = record.meta.title;
