@@ -9,6 +9,7 @@
   function text(id, value) {
     var el = document.querySelector('[data-cms-text="' + id + '"]');
     if (el && typeof value === 'string') {
+      if (!new URLSearchParams(location.search).has('visual-preview') && el.hasAttribute('data-cms-previous') && value.trim() === el.getAttribute('data-cms-previous').trim()) return;
       // Do not revive the obsolete service heading from an older saved CMS draft.
       var nextText = page === 'services.html' && id === 't0052' && value.trim() === 'Six ways we protect your drive'
         ? 'Four ways we protect your drive' : value;
@@ -49,8 +50,8 @@
       if(el && typeof item[1]==='string' && /^https:\/\//i.test(item[1])) el.setAttribute('src',item[1]);
     });
     if(record.meta && typeof record.meta === 'object') {
-      if(typeof record.meta.title === 'string') document.title = record.meta.title;
-      if(typeof record.meta.description === 'string') {
+      if(typeof record.meta.title === 'string' && !/Burnaby DashCam Pros/i.test(record.meta.title)) document.title = record.meta.title;
+      if(typeof record.meta.description === 'string' && !/Burnaby(?:'s| and Metro Vancouver|, BC| DashCam Pros)|Kingsway/i.test(record.meta.description)) {
         var meta=document.querySelector('meta[name="description"]');
         if(meta) meta.setAttribute('content',record.meta.description);
       }

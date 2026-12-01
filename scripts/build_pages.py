@@ -60,6 +60,8 @@ def apply(soup,record):
             element=soup.find(attrs={attr:key})
             if not element:continue
             if kind=='text':
+                # Prevent pre-migration text from replacing updated Vancouver copy.
+                if element.get('data-cms-previous','').strip() and val.strip()==element['data-cms-previous'].strip():continue
                 if element.get_text(strip=True)=='Four ways we protect your drive' and val.strip()=='Six ways we protect your drive':continue
                 element.clear();element.append(val)
             elif kind=='links' and valid_href(val):element['href']=val
@@ -83,11 +85,11 @@ def apply(soup,record):
             if isinstance(val.get('alt'),str):element['alt']=val['alt']
     meta=record.get('meta',{})
     if isinstance(meta,dict):
-        if isinstance(meta.get('title'),str) and soup.title:
+        if isinstance(meta.get('title'),str) and soup.title and 'Burnaby DashCam Pros' not in meta['title']:
             soup.title.string=meta['title']
             og=soup.find('meta',attrs={'property':'og:title'})
             if og:og['content']=meta['title']
-        if isinstance(meta.get('description'),str):
+        if isinstance(meta.get('description'),str) and not re.search(r"Burnaby(?:'s| and Metro Vancouver|, BC| DashCam Pros)|Kingsway",meta['description'],re.I):
             el=soup.find('meta',attrs={'name':'description'})
             if el:el['content']=meta['description']
             og=soup.find('meta',attrs={'property':'og:description'})
